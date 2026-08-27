@@ -1,0 +1,12 @@
+{
+  "name": "geapro-max-api",
+  "version": "1.0.0",
+  "description": "GEA API v7.7",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
