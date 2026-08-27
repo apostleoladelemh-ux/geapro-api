@@ -1,0 +1,34 @@
+const axios = require('axios');
+
+// MONNIFY PAYMENT ROUTE
+app.post('/api/mygea/pay', async (req, res) => {
+  const { amount, customerEmail, customerName } = req.body;
+  
+  try {
+    // 1. Get Monnify Access Token
+    const auth = Buffer.from(`${process.env.MONNIFY_API_KEY}:${process.env.MONNIFY_SECRET_KEY}`).toString('base64');
+    const tokenRes = await axios.post('https://api.monnify.com/api/v1/auth/login', {}, {
+      headers: { 'Authorization': `Basic ${auth}` }
+    });
+    const token = tokenRes.data.responseBody.accessToken;
+
+    // 2. Create Payment
+    const paymentRes = await axios.post('https://api.monnify.com/api/v2/merchant/transactions/init-payment', {
+      amount: amount,
+      customerName: customerName,
+      customerEmail: customerEmail,
+      paymentReference: `GEA-${Date.now()}`,
+      paymentDescription: "GeappleX Store",
+      currencyCode: "NGN",
+      contractCode: process.env.MONNIFY_CONTRACT_CODE,
+      redirectUrl: "https://geapro-max-api.onrender.com/payment-success",
+      paymentMethods: ["CARD", "ACCOUNT_TRANSFER"]
+    }, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    res.json({ paymentUrl: paymentRes.data.responseBody.checkoutUrl });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
